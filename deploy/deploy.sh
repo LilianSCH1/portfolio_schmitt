@@ -23,16 +23,10 @@ if ! cmp -s "$APP_DIR/deploy/nginx/portfolio.conf" "$NGINX_CONF"; then
   fi
 fi
 
-# Le serveur lit les fichiers à chaque requête ; on le relance pour prendre
-# en compte un éventuel changement de server.js.
-systemctl restart portfolio
-
-for i in 1 2 3 4 5; do
-  if curl -fsS -o /dev/null http://127.0.0.1:3007/; then
-    echo "Portfolio en ligne"
-    exit 0
-  fi
-  sleep 1
-done
-echo "Le portfolio ne répond pas sur 127.0.0.1:3007" >&2
-exit 1
+# Nginx sert directement public/ : rien à redémarrer, les nouveaux fichiers
+# sont servis dès le rsync. La vérification HTTP est faite par le workflow.
+if [ ! -f "$APP_DIR/public/portfolio.html" ]; then
+  echo "public/portfolio.html introuvable dans $APP_DIR" >&2
+  exit 1
+fi
+echo "Portfolio déployé"

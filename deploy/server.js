@@ -1,4 +1,4 @@
-// Serveur statique du portfolio (service systemd portfolio, derrière Nginx). Aucune dépendance.
+// Serveur statique pour tester le portfolio en local (npm start). En production, Nginx sert public/ directement.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
