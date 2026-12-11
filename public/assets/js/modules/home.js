@@ -59,24 +59,59 @@ function initPreview() {
     raf = requestAnimationFrame(follow);
   };
 
-  rows.forEach((row) => {
-    row.classList.add('has-preview');
-    row.addEventListener('mouseenter', (e) => {
-      img.src = row.dataset.preview;
-      cx = x = e.clientX;
-      cy = y = e.clientY;
+  // Ligne actuellement survolée (null si aucune)
+  let current = null;
+  const show = (row) => {
+    if (row === current) {
+      return;
+    }
+    current = row;
+    if (!row) {
+      box.classList.remove('is-on');
+      cancelAnimationFrame(raf);
+      return;
+    }
+    img.src = row.dataset.preview;
+    if (!box.classList.contains('is-on')) {
+      cx = x;
+      cy = y;
       box.classList.add('is-on');
       cancelAnimationFrame(raf);
       follow();
-    });
-    row.addEventListener('mousemove', (e) => {
-      x = e.clientX;
-      y = e.clientY;
-    });
-    row.addEventListener('mouseleave', () => {
-      box.classList.remove('is-on');
-      cancelAnimationFrame(raf);
-    });
+    }
+  };
+
+  rows.forEach((row) => row.classList.add('has-preview'));
+
+  let hasPointer = false;
+  document.addEventListener('mousemove', (e) => {
+    hasPointer = true;
+    x = e.clientX;
+    y = e.clientY;
+    show(e.target.closest('[data-preview]'));
+  });
+  document.documentElement.addEventListener('mouseleave', () => show(null));
+
+  // Pendant un défilement, le navigateur n'envoie pas d'événement de souris
+  // tant que le curseur ne bouge pas : on recherche la ligne sous le curseur.
+  let pending = false;
+  const check = () => {
+    pending = false;
+    const el = document.elementFromPoint(x, y);
+    show(el ? el.closest('[data-preview]') : null);
+  };
+  window.addEventListener('scroll', () => {
+    if (pending || !hasPointer) {
+      return;
+    }
+    pending = true;
+    requestAnimationFrame(check);
+  }, { passive: true });
+  // Position finale, une fois le défilement fluide terminé
+  window.addEventListener('scrollend', () => {
+    if (hasPointer) {
+      check();
+    }
   });
 }
 
