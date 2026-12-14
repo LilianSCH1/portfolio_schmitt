@@ -46,10 +46,11 @@ export function initPdfViewer() {
   });
 
   document.addEventListener('click', (e) => {
-    const link = e.target.closest('a[href$=".pdf"], a[data-viewer]');
+    // ?v= ajouté au déploiement (deploy/cache-bust.sh)
+    const link = e.target.closest('a[href$=".pdf"], a[href*=".pdf?"], a[data-viewer]');
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
-    const label = link.dataset.viewer || link.textContent.trim() || link.href.split('/').pop();
+    const label = link.dataset.viewer || link.textContent.trim() || link.pathname.split('/').pop();
     open(link.href, label);
   });
 }

@@ -41,6 +41,11 @@ jobs:
             exit 1
           fi
 
+      # Cloudflare (zone de l'hébergeur) garde CSS, JS, PDF et images en cache :
+      # on versionne leurs liens pour que chaque déploiement soit visible tout de suite.
+      - name: Versionner les liens des fichiers statiques
+        run: bash deploy/cache-bust.sh public "${GITHUB_SHA::7}"
+
       - name: Envoyer les fichiers
         run: |
           rsync -az --delete -e "ssh -i ~/.ssh/deploy_key" \
