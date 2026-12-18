@@ -6,12 +6,8 @@ const path = require('path');
 const PORT = Number(process.env.PORT) || 3007;
 const ROOT = path.resolve(process.env.ROOT || path.join(__dirname, '..', 'public'));
 
-// URL propres vers les pages HTML
-const ROUTES = {
-  '/': '/portfolio.html',
-  '/projects-academiques': '/projects-academiques.html',
-  '/projects-academiques/': '/projects-academiques.html'
-};
+// Page servie pour un dossier (directive index de Nginx)
+const INDEX = 'portfolio.html';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -37,6 +33,21 @@ function send(res, status, body) {
   res.end(body);
 }
 
+function isFile(file) {
+  try {
+    return fs.statSync(file).isFile();
+  } catch {
+    return false;
+  }
+}
+
+// Même ordre que Nginx (try_files $uri $uri.html $uri/) : /competence-c1 sert competence-c1.html
+function resolveFile(pathname) {
+  const file = path.join(ROOT, pathname);
+  const candidates = pathname.endsWith('/') ? [path.join(file, INDEX)] : [file, `${file}.html`];
+  return candidates.find(isFile);
+}
+
 http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return send(res, 405, 'Method Not Allowed');
@@ -48,31 +59,24 @@ http.createServer((req, res) => {
   } catch {
     return send(res, 400, 'Bad Request');
   }
-  pathname = ROUTES[pathname] || pathname;
 
-  let file = path.join(ROOT, pathname);
-  if (!file.startsWith(ROOT + path.sep)) {
+  if (!path.join(ROOT, pathname).startsWith(ROOT + path.sep)) {
     return send(res, 403, 'Forbidden');
   }
 
-  fs.stat(file, (err, stat) => {
-    if (!err && stat.isDirectory()) {
-      file = path.join(file, 'index.html');
-    }
-    fs.stat(file, (err2, stat2) => {
-      if (err2 || !stat2.isFile()) {
-        return send(res, 404, 'Not Found');
-      }
-      res.writeHead(200, {
-        'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream',
-        'Content-Length': stat2.size
-      });
-      if (req.method === 'HEAD') {
-        return res.end();
-      }
-      fs.createReadStream(file).pipe(res);
-    });
+  const file = resolveFile(pathname);
+  if (!file) {
+    return send(res, 404, 'Not Found');
+  }
+
+  res.writeHead(200, {
+    'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream',
+    'Content-Length': fs.statSync(file).size
   });
+  if (req.method === 'HEAD') {
+    return res.end();
+  }
+  fs.createReadStream(file).pipe(res);
 }).listen(PORT, '127.0.0.1', () => {
   console.log(`Portfolio servi depuis ${ROOT} sur http://127.0.0.1:${PORT}`);
 });
