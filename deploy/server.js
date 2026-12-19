@@ -64,12 +64,11 @@ http.createServer((req, res) => {
     return send(res, 403, 'Forbidden');
   }
 
-  const file = resolveFile(pathname);
-  if (!file) {
-    return send(res, 404, 'Not Found');
-  }
+  // Adresse inconnue : 404.html, comme error_page dans Nginx
+  const found = resolveFile(pathname);
+  const file = found || path.join(ROOT, '404.html');
 
-  res.writeHead(200, {
+  res.writeHead(found ? 200 : 404, {
     'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream',
     'Content-Length': fs.statSync(file).size
   });

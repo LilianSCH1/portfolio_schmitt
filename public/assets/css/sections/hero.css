@@ -152,6 +152,20 @@
   animation: blink 1s steps(1) infinite;
 }
 
+/* Page 404 : un seul écran, sans défilement dû aux formes du fond */
+.hero:has(.hero-actions) {
+  min-height: 100svh;
+  overflow-y: clip;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+  color: var(--ink);
+}
+
 .hero-foot {
   display: flex;
   justify-content: space-between;
