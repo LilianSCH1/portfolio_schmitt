@@ -1,4 +1,4 @@
-// Interactions de l'accueil : texte tapé, aperçu d'image au survol, heure locale.
+// Interactions de l'accueil : texte tapé, aperçu d'image au survol, heure locale, année.
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function initTyped() {
@@ -187,9 +187,18 @@ function initClock() {
   setInterval(tick, 15000);
 }
 
+function initYear() {
+  const el = document.querySelector('[data-year]');
+  if (!el) {
+    return;
+  }
+  el.textContent = String(new Date().getFullYear());
+}
+
 export function initHome() {
   initLetters();
   initTyped();
   initPreview();
   initClock();
+  initYear();
 }

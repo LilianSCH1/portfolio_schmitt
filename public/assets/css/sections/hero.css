@@ -168,17 +168,11 @@
 
 .hero-foot {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: flex-end;
   gap: 24px;
   margin-top: auto;
   padding-top: 64px;
-}
-
-.hero-foot p {
-  max-width: 420px;
-  color: var(--text);
-  font-size: 15px;
 }
 
 .hero-scroll {
